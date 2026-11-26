@@ -198,8 +198,18 @@ describe('Aethersailor 内置预设渲染（issue #332）', () => {
         const config = renderBuiltinPreset('clash_aethersailor_gfw');
 
         expect(config['rule-providers']).toBeUndefined();
-        expect(config.rules).toContain('GEOSITE,gfw,🚀 手动选择');
+        expect(config.rules).toContain('GEOSITE,geolocation-!cn,🚀 手动选择');
         expect(config.rules).toContain('GEOIP,telegram,🚀 手动选择,no-resolve');
+    });
+
+    it('所有内置 Aethersailor 模板都不引用不存在的 GEOSITE,gfw 标签', () => {
+        for (const templateId of AETHERSAILOR_IDS) {
+            const template = getBuiltinTemplate(templateId);
+            expect(template.content, templateId).not.toContain('GEOSITE,gfw');
+
+            const rendered = yaml.dump(renderBuiltinPreset(templateId));
+            expect(rendered, templateId).not.toContain('GEOSITE,gfw,');
+        }
     });
 
     it('前端清单为 8 个预设建立 Clash 家族条目', () => {
