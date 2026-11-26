@@ -22,6 +22,18 @@ describe('shared split DNS policy', () => {
         expect(dns['nameserver-policy']).not.toHaveProperty('geosite:geolocation-!cn');
     });
 
+    it('bypasses fake-ip for github.com and resolves it through clean DNS', () => {
+        const dns = resolveSafeDnsConfig('');
+
+        expect(dns['fake-ip-filter']).toEqual(
+            expect.arrayContaining(['github.com', '*.github.com'])
+        );
+        expect(dns['nameserver-policy']).toHaveProperty('github.com');
+        expect(dns['nameserver-policy']['github.com']).toEqual(
+            expect.arrayContaining(['udp://8.8.8.8:53', 'udp://1.1.1.1:53'])
+        );
+    });
+
     it('uses encrypted foreign resolvers only in polluted mode (as proxied fallback)', () => {
         const dns = resolveSafeDnsConfig('', { mode: 'polluted' });
         const singbox = buildSingboxDnsConfig('', { mode: 'polluted' });

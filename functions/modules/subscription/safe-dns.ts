@@ -245,6 +245,8 @@ export const DEFAULT_DNS_CONFIG = {
     'fake-ip-filter': [
         'geosite:private',
         'geosite:category-ntp',
+        'github.com',
+        '*.github.com',
         '*.lan',
         '*.local',
         'localhost',
@@ -328,6 +330,8 @@ export function resolveSafeDnsConfig(raw: unknown, options: Record<string, unkno
     dns['nameserver-policy'] = {
         'geosite:private': [...policy.domestic],
         'geosite:cn': [...policy.domestic],
+        'github.com': [...policy.foreign],
+        '*.github.com': [...policy.foreign],
         ...(Array.isArray(options.subscriptionDnsPolicies)
             ? options.subscriptionDnsPolicies
             : []
